@@ -177,6 +177,8 @@ export default function SpendingScreen() {
         <PagerView
           ref={pager}
           testID="spending-pager"
+          // Tap Categories or Transactions to switch; a swipe here moves between tabs instead.
+          scrollEnabled={false}
           style={{ height: pagerHeight || 400 }}
           onPageScrollStateChanged={e => setSwiping(e.nativeEvent.pageScrollState !== 'idle')}
           onPageSelected={e => setPage(e.nativeEvent.position)}

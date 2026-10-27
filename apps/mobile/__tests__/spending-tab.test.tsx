@@ -322,3 +322,10 @@ it('the Categories and Transactions labels keep their width when switching, so n
   expect([width('Categories'), width('Transactions')]).toEqual(before);
   expect(before).toEqual([90, 108]);
 });
+
+it('Categories and Transactions switch by tapping only; a swipe on Spending moves between tabs', async () => {
+  await renderScreen(<SpendingScreen />);
+  expect(screen.getByTestId('spending-pager').props.scrollEnabled).toBe(false);
+  await fireEvent.press(screen.getByText('Transactions'));
+  expect(screen.getByRole('button', { name: 'Transactions' }).props.accessibilityState).toMatchObject({ selected: true });
+});
