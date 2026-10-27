@@ -347,3 +347,11 @@ describe('hidden accounts', () => {
     expect(screen.queryByText(/hidden account/)).toBeNull();
   });
 });
+
+it('says the data is saved and from when, when loading fails offline', async () => {
+  (mocked.useAccounts as jest.Mock).mockImplementation(() => ({
+    data: { accounts: [], lastSuccessAt: null }, isError: true, dataUpdatedAt: Date.parse('2026-10-21T22:41:00Z'), refetch: jest.fn(), isLoading: false,
+  }));
+  await renderScreen(<AccountsScreen />);
+  expect(screen.getByText('Offline · showing data from 9:41am')).toBeTruthy();
+});

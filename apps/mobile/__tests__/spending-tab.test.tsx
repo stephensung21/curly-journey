@@ -329,3 +329,12 @@ it('Categories and Transactions switch by tapping only; a swipe on Spending move
   await fireEvent.press(screen.getByText('Transactions'));
   expect(screen.getByRole('button', { name: 'Transactions' }).props.accessibilityState).toMatchObject({ selected: true });
 });
+
+it('says the spending shown is saved data when loading fails offline', async () => {
+  (mocked.useSpending as jest.Mock).mockImplementation(() => ({
+    data: summary, isLoading: false, isError: true, dataUpdatedAt: Date.parse('2026-10-21T22:41:00Z'), refetch: jest.fn(),
+  }));
+  await renderScreen(<SpendingScreen />);
+  expect(screen.getByText(/^Offline · showing data from/)).toBeTruthy();
+  expect(screen.queryByText("Couldn't load spending. Pull to try again.")).toBeNull();
+});

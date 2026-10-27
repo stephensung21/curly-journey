@@ -3,6 +3,7 @@ import { useSettings } from '../settings/store';
 import { useCallback, useEffect } from 'react';
 import { ApiError, apiFetch } from './client';
 import { clearConnection, loadConnection, saveConnection } from './connection';
+import { forgetSavedData } from './persist';
 import { slotOrder } from '../lib/slotOrder';
 import { registerForPush } from '../notifications/register';
 import { useConnectionStore } from './connectionStore';
@@ -74,11 +75,13 @@ export function useConnection() {
   const set = useCallback(async (c: Connection) => {
     await saveConnection(c);
     qc.clear();
+    await forgetSavedData();
     useConnectionStore.setState({ conn: c, loading: false, authError: false });
   }, [qc]);
   const clear = useCallback(async () => {
     await clearConnection();
     qc.clear();
+    await forgetSavedData();
     useConnectionStore.setState({ conn: null, loading: false });
   }, [qc]);
 

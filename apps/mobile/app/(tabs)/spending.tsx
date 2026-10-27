@@ -18,6 +18,7 @@ import { Screen } from '../../src/components/Screen';
 import { TransactionList } from '../../src/components/TransactionList';
 import { sydneyDate } from '../../src/lib/days';
 import { now } from '../../src/lib/now';
+import { savedDataNote } from '../../src/lib/savedDataNote';
 import { searchTransactions } from '../../src/lib/searchTransactions';
 import { useSettings } from '../../src/settings/store';
 import { categoryColor } from '../../src/theme/categoryColor';
@@ -55,6 +56,7 @@ export default function SpendingScreen() {
   const [institution, setInstitution] = useState<string | undefined>(undefined);
   const query: SpendingQuery = institution ? { month, institution } : { month };
   const spendingQ = useSpending(query);
+  const offline = savedDataNote(spendingQ, now());
   // Same scope as the total: accounts that count towards spending, every flow, labelled by the row.
   const txQ = useTransactionsQuery(query);
   const categories = useCategories().data ?? [];
@@ -130,7 +132,13 @@ export default function SpendingScreen() {
           ))}
         </View>
 
-        {spendingQ.isError ? <AppText tone="muted">Couldn't load spending. Pull to try again.</AppText> : null}
+        {offline ? (
+          <AppText variant="label" tone="muted">
+            {offline}
+          </AppText>
+        ) : spendingQ.isError ? (
+          <AppText tone="muted">Couldn't load spending. Pull to try again.</AppText>
+        ) : null}
 
         {s ? (
           <View style={{ gap: 2 }}>
