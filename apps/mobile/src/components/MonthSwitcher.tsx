@@ -34,7 +34,12 @@ export function MonthSwitcher({ value, onChange }: { value: string; onChange: (k
           paddingHorizontal: 6,
         }}
       >
-        <Pressable accessibilityLabel="Previous month" hitSlop={8} onPress={() => onChange(addMonths(value, -1))} style={{ padding: 8 }}>
+        <Pressable
+          accessibilityLabel="Previous month"
+          hitSlop={{ top: 8, bottom: 8, left: 8 }}
+          onPress={() => onChange(addMonths(value, -1))}
+          style={{ flex: 1, alignItems: 'flex-start', padding: 8 }}
+        >
           <AppText variant="bodyStrong">‹</AppText>
         </Pressable>
         <Pressable
@@ -44,11 +49,16 @@ export function MonthSwitcher({ value, onChange }: { value: string; onChange: (k
             setYear(Number(value.slice(0, 4)));
             setOpen(o => !o);
           }}
-          style={{ flex: 1, alignItems: 'center', paddingVertical: 8 }}
+          style={{ paddingHorizontal: 4, paddingVertical: 8 }}
         >
           <AppText variant="bodyStrong">{monthLabel(value)}</AppText>
         </Pressable>
-        <Pressable accessibilityLabel="Next month" hitSlop={8} onPress={() => onChange(addMonths(value, 1))} style={{ padding: 8 }}>
+        <Pressable
+          accessibilityLabel="Next month"
+          hitSlop={{ top: 8, bottom: 8, right: 8 }}
+          onPress={() => onChange(addMonths(value, 1))}
+          style={{ flex: 1, alignItems: 'flex-end', padding: 8 }}
+        >
           <AppText variant="bodyStrong">›</AppText>
         </Pressable>
       </View>

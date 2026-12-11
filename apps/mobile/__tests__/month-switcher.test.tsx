@@ -48,3 +48,10 @@ it('shows a This month button away from the current month, which jumps back', as
   await rerender(<MonthSwitcher value="2026-10" onChange={onChange} />);
   expect(screen.queryByLabelText('Back to this month')).toBeNull();
 });
+
+it('gives the flex touch area to the arrows and keeps the month button tight to its label', async () => {
+  await render(<MonthSwitcher value="2026-04" onChange={jest.fn()} />);
+  expect(screen.getByLabelText('Previous month')).toHaveStyle({ flex: 1 });
+  expect(screen.getByLabelText('Next month')).toHaveStyle({ flex: 1 });
+  expect(screen.getByLabelText('Choose month, April 2026').props.style).not.toEqual(expect.objectContaining({ flex: 1 }));
+});
