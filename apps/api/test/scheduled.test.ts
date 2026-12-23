@@ -29,7 +29,7 @@ const run = async (result: unknown, due = true) => {
   runSync.mockResolvedValue(result);
   syncDue.mockResolvedValue(due);
   runAlerts.mockReset();
-  await fire('*/15 * * * *');
+  await fire('0 */4 * * *');
 };
 
 describe('scheduled', () => {
@@ -53,18 +53,18 @@ describe('scheduled', () => {
     expect(err).not.toHaveBeenCalled();
   });
 
-  it("runs the alerts job, not the sync, on the hourly '7 * * * *' cron", async () => {
+  it("runs the alerts job, not the sync, on the '2 */4 * * *' cron", async () => {
     runSync.mockReset();
     syncDue.mockReset();
     runAlerts.mockReset();
     runAlerts.mockResolvedValue({ matched: 0, sent: 0 });
-    await fire('7 * * * *');
+    await fire('2 */4 * * *');
     expect(runAlerts).toHaveBeenCalledTimes(1);
     expect(syncDue).not.toHaveBeenCalled();
     expect(runSync).not.toHaveBeenCalled();
   });
 
-  it("keeps the sync on the '*/15 * * * *' cron without running alerts", async () => {
+  it("keeps the sync on the '0 */4 * * *' cron without running alerts", async () => {
     await run({ status: 'ok' });
     expect(runSync).toHaveBeenCalledTimes(1);
     expect(runAlerts).not.toHaveBeenCalled();
@@ -74,18 +74,18 @@ describe('scheduled', () => {
     const err = vi.spyOn(console, 'error').mockImplementation(() => {});
     runAlerts.mockReset();
     runAlerts.mockRejectedValue(new Error('boom secret-conn'));
-    await fire('7 * * * *');
+    await fire('2 */4 * * *');
     expect(err).toHaveBeenCalledWith('alerts failed', 'error');
     expect(JSON.stringify(err.mock.calls)).not.toContain('secret');
   });
 
-  it("runs the daily job, not the sync, on the '17 7 * * *' cron", async () => {
+  it("runs the daily job, not the sync, on the '4 8 * * *' cron", async () => {
     runSync.mockReset();
     syncDue.mockReset();
     runAlerts.mockReset();
     runDaily.mockReset();
     runDaily.mockResolvedValue({ prices: 0, snapshot: true });
-    await fire('17 7 * * *');
+    await fire('4 8 * * *');
     expect(runDaily).toHaveBeenCalledTimes(1);
     expect(runSync).not.toHaveBeenCalled();
     expect(runAlerts).not.toHaveBeenCalled();
@@ -95,7 +95,7 @@ describe('scheduled', () => {
     const err = vi.spyOn(console, 'error').mockImplementation(() => {});
     runDaily.mockReset();
     runDaily.mockRejectedValue(new Error('boom secret-conn'));
-    await fire('17 7 * * *');
+    await fire('4 8 * * *');
     expect(err).toHaveBeenCalledWith('daily failed', 'error');
     expect(JSON.stringify(err.mock.calls)).not.toContain('secret');
   });

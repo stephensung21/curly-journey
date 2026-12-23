@@ -16,10 +16,10 @@ type Env = {
   EXPO_ACCESS_TOKEN?: string;
 };
 
-/** Hourly, at 7 past: bill auto-ticks and push notifications. Must match wrangler.toml. */
-const ALERTS_CRON = '7 * * * *';
-/** Daily at 07:17 UTC (evening in Sydney): ETF prices and the net-worth snapshot. Must match wrangler.toml. */
-const DAILY_CRON = '17 7 * * *';
+/** Every 4 hours, 2 minutes after sync so it shares the same Neon compute wakeup. Must match wrangler.toml. */
+const ALERTS_CRON = '2 */4 * * *';
+/** Daily at 08:04 UTC (evening in Sydney), sharing the 08:00 sync/alerts Neon wakeup. Must match wrangler.toml. */
+const DAILY_CRON = '4 8 * * *';
 
 function depsFor(env: Env): Deps {
   return {
@@ -58,7 +58,7 @@ export default {
     }
     ctx.waitUntil(
       (async () => {
-        // Cron fires every 15 minutes so history can load quickly; a full sync only runs when due.
+        // Sync runs every 4 hours; syncDue still skips if a manual sync ran recently.
         if (!(await syncDue(deps.db, deps.now()))) return;
         const result = await runSync(deps);
         // Status only: the error text could echo connection details.
